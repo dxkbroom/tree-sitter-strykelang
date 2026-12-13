@@ -9,7 +9,7 @@
       "file-types": [
         "stk"
       ],
-      "highlights": "queries/highlights.scm",
+      "highlights": "queries/stryke/highlights.scm",
       "injection-regex": "^stryke$",
       "first-line-regex": "^#!.*\\bstryke\\b"
     }

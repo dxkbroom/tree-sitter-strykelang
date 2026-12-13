@@ -1,5 +1,6 @@
 local parser_path = vim.fn.getcwd() .. "/build/stryke.so"
 
+vim.opt.rtp:append(vim.fn.getcwd())
 vim.treesitter.language.add("stryke", { path = parser_path })
 vim.api.nvim_buf_set_lines(0, 0, -1, false, {
   "enum Direction { North, South }",
@@ -23,6 +24,23 @@ local parser = vim.treesitter.get_parser(0, "stryke")
 local trees = parser:parse()
 local root = trees[1]:root()
 assert(not root:has_error(), root:sexpr())
+
+local highlights = assert(vim.treesitter.query.get("stryke", "highlights"))
+local captures = {}
+for id in highlights:iter_captures(root, 0, 0, -1) do
+  captures[highlights.captures[id]] = true
+end
+for _, capture in ipairs({
+  "keyword.function",
+  "function",
+  "keyword.type",
+  "type",
+  "variable.parameter",
+  "operator",
+}) do
+  assert(captures[capture], "Missing Stryke highlight capture @" .. capture)
+end
+
 assert(vim.fn.exists(":InspectTree") == 2, "Neovim :InspectTree is unavailable")
 
 vim.cmd("InspectTree")

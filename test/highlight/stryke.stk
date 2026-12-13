@@ -1,0 +1,22 @@
+struct User { name: Str }
+# <- keyword.type
+#       ^^^^ type
+#              ^^^^ property
+#                    ^^^ type
+
+enum Direction { North, South }
+# <- keyword.type
+#      ^^^^^^^^^ type
+#                 ^^^^^ constant
+
+fn greet($name: Str): Str = $name
+# <- keyword.function
+#   ^^^^^ function
+#        ^^^^^ variable.parameter
+#               ^^^ type
+#                     ^^^ type
+
+val @items = 1:3
+# <- keyword
+#    ^^^^^^ variable
+#             ^ operator

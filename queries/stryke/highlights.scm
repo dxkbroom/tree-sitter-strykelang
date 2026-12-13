@@ -18,7 +18,7 @@
 
 [ "map" "grep" "sort" ] @function.builtin
 
-[ "package" "class" "role" ] @include
+[ "package" "role" ] @include
 
 [
   "defer"
@@ -166,3 +166,33 @@
     (autoquoted_bareword)
     (bareword) @constant)
 )
+
+; Stryke declarations and types
+"fn" @keyword.function
+["var" "val"] @keyword
+["struct" "enum" "trait" "class"] @keyword.type
+"match" @keyword
+
+(stryke_struct_declaration_statement name: (package) @type)
+(stryke_enum_declaration_statement name: (package) @type)
+(stryke_trait_declaration_statement name: (package) @type)
+(stryke_function_declaration_statement name: (package) @function)
+(stryke_trait_method_declaration name: (package) @method)
+(stryke_enum_variant name: (identifier) @constant)
+(stryke_field_declaration name: (identifier) @property)
+
+(stryke_parameter variable: [(scalar) (array) (hash)] @variable.parameter)
+(stryke_parameter type: (type_name) @type)
+(stryke_variable_declaration_statement
+  variable: [(scalar) (array) (hash)] @variable)
+(stryke_variable_declaration_statement type: (type_name) @type)
+(stryke_function_declaration_statement return_type: (type_name) @type)
+(stryke_trait_method_declaration return_type: (type_name) @type)
+(type_name (package) @type)
+
+(stryke_method_suffix method: (method) @method.call)
+(stryke_pipe_stage_expression
+  function: ["map" "grep" "pmap" "preduce" "pmap_reduce"] @function.builtin)
+(pipe_forward_expression "|>" @operator)
+(stryke_range_pipeline_expression "|>" @operator)
+(stryke_range_expression ":" @operator)

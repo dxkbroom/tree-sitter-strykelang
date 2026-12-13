@@ -112,7 +112,7 @@ END { 456; }
 #     ^ number
 use feature 'class';
 class Example {
-# <- include
+# <- keyword.type
   field $x = 123;
 # ^^^^^ keyword
 #       ^^ variable.scalar
