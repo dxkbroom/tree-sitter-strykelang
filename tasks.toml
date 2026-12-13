@@ -1,0 +1,27 @@
+#:schema https://raw.githubusercontent.com/jdx/mise/refs/heads/main/schema/mise-task.json
+
+[generate]
+description = "Generate the Tree-sitter parser"
+sources = ["grammar.js", "lib/**/*.js"]
+outputs = ["src/parser.c", "src/node-types.json", "src/grammar.json"]
+run = "tree-sitter generate"
+
+[test]
+description = "Run the grammar and highlighting corpus tests"
+depends = ["generate"]
+run = "tree-sitter test"
+
+[build]
+description = "Build the native Tree-sitter parser"
+depends = ["generate"]
+run = ["mkdir -p build", "tree-sitter build --output build/stryke.so"]
+outputs = ["build/stryke.so"]
+
+["nvim:test"]
+description = "Smoke-test the parser using Neovim's Tree-sitter API"
+depends = ["build"]
+run = "nvim --headless -u NONE -l test/nvim_smoke.lua"
+
+[check]
+description = "Generate, test, build, and check Neovim integration"
+run = [{ task = "test" }, { task = "nvim:test" }]

@@ -1,0 +1,7 @@
+[tools]
+node = "24.21.0"
+"cargo:tree-sitter-cli" = "0.26.9"
+neovim = "0.13.0"
+
+[task_config]
+includes = ["tasks.toml"]

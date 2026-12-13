@@ -1,0 +1,15 @@
+{
+  "name": "tree-sitter-strykelang",
+  "version": "0.1.0",
+  "description": "Tree-sitter grammar for StrykeLang",
+  "license": "MIT",
+  "tree-sitter": [
+    {
+      "scope": "source.stryke",
+      "file-types": [
+        "stk"
+      ],
+      "highlights": "queries/highlights.scm"
+    }
+  ]
+}
