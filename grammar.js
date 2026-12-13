@@ -15,25 +15,26 @@ const TERMPREC = {
   COMMA: 6,
   ASSIGNOP: 7,
   QUESTION_MARK: 8,
-  DOTDOT: 9,
-  OROR: 10,
-  ANDAND: 11,
-  BITOROP: 12,
-  BITANDOP: 13,
-  CHEQOP: 14,
-  CHRELOP: 15,
-  UNOP: 16,
-  REQUIRE: 17,
-  SHIFTOP: 18,
-  ADDOP: 19,
-  MULOP: 20,
-  MATCHOP: 21,
-  UMINUS: 22,
-  POWOP: 23,
-  PREINC: 24,
-  POSTINC: 24,
-  ARROW: 25,
-  PAREN: 26,
+  PIPE: 9,
+  DOTDOT: 10,
+  OROR: 11,
+  ANDAND: 12,
+  BITOROP: 13,
+  BITANDOP: 14,
+  CHEQOP: 15,
+  CHRELOP: 16,
+  UNOP: 17,
+  REQUIRE: 18,
+  SHIFTOP: 19,
+  ADDOP: 20,
+  MULOP: 21,
+  MATCHOP: 22,
+  UMINUS: 23,
+  POWOP: 24,
+  PREINC: 25,
+  POSTINC: 25,
+  ARROW: 26,
+  PAREN: 27,
 }
 
 const unop_pre = (op, term) =>
@@ -203,6 +204,10 @@ module.exports = grammar({
     $._open_readline_bracket,
     $._open_fileglob_bracket,
     $._PERLY_SEMICOLON,
+    $._STRYKE_IDENTIFIER,
+    $._STRYKE_MODE,
+    $._STRYKE_CLASS_MODE,
+    $._STRYKE_SEMICOLON,
     $._PERLY_HEREDOC,
     $._ctrl_z_hack,
     /* immediates */
@@ -296,6 +301,7 @@ module.exports = grammar({
   ],
   conflicts: $ => [
     [$.preinc_expression, $.postinc_expression],
+    [$._barestmt, $.stryke_type_body],
     // all of the following go GLR b/c they need extra tokens to allow postfixy autoquotes
     [$.return_expression],
     [$.function, $.bareword],
@@ -336,16 +342,26 @@ module.exports = grammar({
     statement_label: $ => seq(
       field('label', choice($.identifier, alias($._PHASE_NAME, $.identifier))), ':',
       field('statement', choice($._fullstmt, alias($._PERLY_SEMICOLON, ';')))),
-    _semicolon: $ => choice(';', seq($._RECOVER_END, choice(';', $._PERLY_SEMICOLON))),
+    _semicolon: $ => choice(
+      ';',
+      $._STRYKE_SEMICOLON,
+      seq($._RECOVER_END, choice(';', $._PERLY_SEMICOLON))
+    ),
 
     _barestmt: $ => choice(
       $.package_statement,
       $.class_statement,
+      $.stryke_struct_declaration_statement,
+      $.stryke_enum_declaration_statement,
+      $.stryke_trait_declaration_statement,
       $.role_statement,
       $.class_phaser_statement,
       $.use_version_statement,
       $.use_statement,
       $.subroutine_declaration_statement,
+      $.stryke_function_declaration_statement,
+      $.stryke_variable_declaration_statement,
+      $.stryke_for_statement,
       $.method_declaration_statement,
       $.phaser_statement,
       $.format_statement,
@@ -378,6 +394,76 @@ module.exports = grammar({
         optional(field('version', $._version)),
         optseq(':', optional(field('attributes', $.attrlist))),
         $.block),
+      seq(alias($._KW_CLASS, "class"),
+        field('name', $.package),
+        optional(field('version', $._version)),
+        optional(seq('extends', field('parent', $.package),
+          repeat(seq(',', field('parent', $.package))))),
+        optional(seq(choice('implements', 'impl'), field('trait', $.package),
+          repeat(seq(',', field('trait', $.package))))),
+        $._STRYKE_CLASS_MODE,
+        field('body', alias($.stryke_type_body, $.block))),
+    ),
+    stryke_struct_declaration_statement: $ => prec(1, seq(
+      'struct',
+      $._STRYKE_MODE,
+      field('name', $.package),
+      field('body', $.stryke_type_body),
+    )),
+    stryke_enum_declaration_statement: $ => prec(1, seq(
+      'enum',
+      $._STRYKE_MODE,
+      field('name', $.package),
+      '{',
+      repeat($.stryke_enum_variant),
+      '}',
+    )),
+    stryke_enum_variant: $ => seq(
+      field('name', $.identifier),
+      optional(choice(
+        seq('(', optional($.type_name), repeat(seq(',', $.type_name)), ')'),
+        seq(choice(':', '=>'), field('type', $.type_name)),
+      )),
+      optional(','),
+    ),
+    stryke_trait_declaration_statement: $ => prec(1, seq(
+      'trait',
+      $._STRYKE_MODE,
+      field('name', $.package),
+      field('body', $.stryke_trait_body),
+    )),
+    stryke_trait_body: $ => seq(
+      '{',
+      repeat($.stryke_trait_method_declaration),
+      '}',
+    ),
+    stryke_type_body: $ => seq(
+      '{',
+      repeat(seq(
+        $.stryke_field_declaration,
+        choice(',', ';', $._STRYKE_SEMICOLON),
+      )),
+      optional($.stryke_field_declaration),
+      repeat($._fullstmt),
+      '}',
+    ),
+    stryke_field_declaration: $ => prec.left(1, prec.dynamic(1, seq(
+      field('name', alias($._STRYKE_IDENTIFIER, $.identifier)),
+      optional(seq(choice(':', '=>'), field('type', $.type_name))),
+      optional(seq('=', field('default', choice(
+        $.number,
+        $._literal,
+        $._variables,
+        $.parenthesized_expression,
+      )))),
+    ))),
+    stryke_trait_method_declaration: $ => seq(
+      'fn',
+      $._STRYKE_MODE,
+      field('name', $.package),
+      optional($.stryke_signature),
+      optional(field('return_type', seq(':', $.type_name))),
+      optional(choice(';', $._STRYKE_SEMICOLON)),
     ),
     role_statement: $ => choice(
       seq(alias($._KW_ROLE, "role"),
@@ -464,6 +550,64 @@ module.exports = grammar({
       field('name', alias($._bareword_name, $.bareword)),
       $._sub_decl_tail,
     ),
+
+    stryke_function_declaration_statement: $ => prec(1, seq(
+      'fn',
+      $._STRYKE_MODE,
+      field('name', $.package),
+      optional($.stryke_signature),
+      optional(field('return_type', seq(':', $.type_name))),
+      choice(
+        field('body', $.block),
+        seq('=', field('body', $._term), $._semicolon)
+      )
+    )),
+    stryke_for_statement: $ => prec(1, seq(
+      'for',
+      choice('var', 'val'),
+      $._STRYKE_MODE,
+      field('variable', $._declared_vars),
+      '(',
+      field('list', $._expr),
+      endThen($, ')'),
+      field('body', $.block),
+    )),
+    stryke_variable_declaration_statement: $ => prec(1, seq(
+      choice('var', 'val'),
+      $._STRYKE_MODE,
+      field('variable', $._declared_vars),
+      optional(seq(':', field('type', $.type_name))),
+      optional(seq('=', field('value', choice(
+        $.stryke_range_expression,
+        $.stryke_range_pipeline_expression,
+        $.stryke_parenthesized_range_expression,
+        $.stryke_parenthesized_range_pipeline_expression,
+        $._expr,
+      )))),
+      repeat($.stryke_method_suffix),
+      $._semicolon
+    )),
+    stryke_method_suffix: $ => seq(
+      '->',
+      optional('&'),
+      field('method', $.method),
+      optional($._args_subscript),
+    ),
+    stryke_signature: $ => seq(
+      '(',
+      optional($.stryke_parameter),
+      repeat(seq(',', optional($.stryke_parameter))),
+      ')'
+    ),
+    stryke_parameter: $ => seq(
+      field('variable', choice($.scalar, $.array, $.hash)),
+      optional(seq(':', field('type', $.type_name))),
+      optional(seq('=', field('default', $._term)))
+    ),
+    type_name: $ => prec.right(seq(
+      $.package,
+      optional(seq('<', $.type_name, repeat(seq(',', $.type_name)), '>'))
+    )),
 
     method_declaration_statement: $ => seq(
       optional(choice(field('lexical', choice('my', 'state')), 'our')),
@@ -671,7 +815,11 @@ module.exports = grammar({
     // attaches a field to every child spliced up from a hidden/inline rule (see
     // upstream tree-sitter#1526). Every mature grammar (js/python/c/rust) gives
     // parens a named node for exactly this reason. Costs zero extra parser states.
-    parenthesized_expression: $ => seq('(', $._expr, endThen($, ')')),
+    parenthesized_expression: $ => seq(
+      '(',
+      $._expr,
+      endThen($, ')'),
+    ),
     _term: $ => choice(
       $.readline_expression,
       $.fileglob_expression,
@@ -685,7 +833,10 @@ module.exports = grammar({
       $.anonymous_array_expression,
       $.anonymous_hash_expression,
       $.anonymous_subroutine_expression,
+      $.anonymous_function_expression,
       $.anonymous_method_expression,
+      $.match_expression,
+      $.pipe_forward_expression,
       $.async_block_expression,
       $.do_expression,
       $.eval_expression,
@@ -809,7 +960,38 @@ module.exports = grammar({
         fnop === binop ? fnop(operator, $._term) : fnop($, operator, $._term)
       )))
     },
-
+    pipe_forward_expression: $ => prec.left(TERMPREC.PIPE, seq(
+      field('left', $._term),
+      token(prec(2, '|>')),
+      field('right', choice($.stryke_pipe_stage_expression, $._term)),
+    )),
+    stryke_range_pipeline_expression: $ => prec.left(TERMPREC.PIPE, seq(
+      field('left', choice(
+        $.stryke_range_expression,
+        seq('(', $.stryke_range_expression, ')'),
+      )),
+      token(prec(2, '|>')),
+      field('right', choice($.stryke_pipe_stage_expression, $._term)),
+      repeat(seq(
+        token(prec(2, '|>')),
+        choice($.stryke_pipe_stage_expression, $._term),
+      )),
+    )),
+    stryke_parenthesized_range_expression: $ => seq(
+      '(',
+      $.stryke_range_expression,
+      endThen($, ')'),
+    ),
+    stryke_parenthesized_range_pipeline_expression: $ => seq(
+      '(',
+      $.stryke_range_pipeline_expression,
+      endThen($, ')'),
+    ),
+    stryke_range_expression: $ => seq(
+      field('left', $.number),
+      ':',
+      field('right', $.number),
+    ),
     // perl.y calls this `termeqop`
     equality_expression: $ =>
       choice(
@@ -899,6 +1081,42 @@ module.exports = grammar({
       'sub',
       $._anon_sub_tail,
     ),
+
+    anonymous_function_expression: $ => seq(
+      'fn',
+      $._STRYKE_MODE,
+      optional($.stryke_signature),
+      field('body', $.block)
+    ),
+    match_expression: $ => prec(1, seq(
+      'match',
+      '(',
+      field('value', $._expr),
+      endThen($, ')'),
+      '{',
+      repeat(seq($.match_arm, ',')),
+      optional($.match_arm),
+      '}',
+    )),
+    match_arm: $ => seq(
+      field('pattern', choice(
+        alias('_', $.wildcard_pattern),
+        $.package,
+        $.number,
+        $.string_literal,
+        $.interpolated_string_literal,
+        $.scalar,
+        $.anonymous_array_expression,
+        $.anonymous_hash_expression,
+      )),
+      '=>',
+      field('value', $._term),
+    ),
+    stryke_pipe_stage_expression: $ => prec(TERMPREC.LSTOP + 1, seq(
+      field('function', choice('map', 'grep', 'pmap', 'preduce', 'pmap_reduce')),
+      field('body', $.block),
+      optional(field('reducer', $.block)),
+    )),
 
     anonymous_method_expression: $ => seq(
       subExtensions($),

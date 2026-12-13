@@ -1,0 +1,81 @@
+================================================================================
+Named Stryke function with a block body
+================================================================================
+fn Usage::identity($value) {
+  $value
+}
+--------------------------------------------------------------------------------
+
+(source_file
+  (stryke_function_declaration_statement
+    (package)
+    (stryke_signature
+      (stryke_parameter
+        (scalar
+          (varname))))
+    (block
+      (expression_statement
+        (scalar
+          (varname))))))
+
+================================================================================
+Named function with a mutable binding
+================================================================================
+fn Usage::node($name, $arguments, %properties) {
+  var %attrs = %properties
+  val $children = (delete $attrs{children}) // []
+  +{
+    name => $name,
+    arguments => $arguments,
+    properties => \%attrs,
+    children => $children,
+  }
+}
+--------------------------------------------------------------------------------
+
+(source_file
+  (stryke_function_declaration_statement
+    (package)
+    (stryke_signature
+      (stryke_parameter
+        (scalar
+          (varname)))
+      (stryke_parameter
+        (scalar
+          (varname)))
+      (stryke_parameter
+        (hash
+          (varname))))
+    (block
+      (stryke_variable_declaration_statement
+        (hash
+          (varname))
+        (hash
+          (varname)))
+      (stryke_variable_declaration_statement
+        (scalar
+          (varname))
+        (binary_expression
+          (parenthesized_expression
+            (func1op_call_expression
+              (hash_element_expression
+                (container_variable
+                  (varname))
+                (autoquoted_bareword))))
+          (binary_expression
+            (anonymous_array_expression)
+            (anonymous_hash_expression
+              (list_expression
+                (autoquoted_bareword)
+                (scalar
+                  (varname))
+                (autoquoted_bareword)
+                (scalar
+                  (varname))
+                (autoquoted_bareword)
+                (refgen_expression
+                  (hash
+                    (varname)))
+                (autoquoted_bareword)
+                (scalar
+                  (varname))))))))))

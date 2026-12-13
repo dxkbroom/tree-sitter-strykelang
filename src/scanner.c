@@ -46,6 +46,10 @@ enum TokenType {
   TOKEN_OPEN_READLINE_BRACKET,
   TOKEN_OPEN_FILEGLOB_BRACKET,
   PERLY_SEMICOLON,
+  TOKEN_STRYKE_IDENTIFIER,
+  TOKEN_STRYKE_MODE,
+  TOKEN_STRYKE_CLASS_MODE,
+  TOKEN_STRYKE_SEMICOLON,
   PERLY_HEREDOC,
   TOKEN_CTRL_Z,
   /* immediates */
@@ -316,6 +320,7 @@ typedef struct {
   /* What the previous call sent, for the call that follows it at the same
    * position. */
   enum PrevSent prev_sent;
+  bool stryke_mode;
   /* Bit c is set once an opener c ran to EOF without a closer.  Every later
    * opener of that character would repeat the same scan to EOF, which is
    * quadratic in a file full of them. */
@@ -728,6 +733,26 @@ static void skip_ws_and_comments(TSLexer *lexer) {
 
 static bool isidcont(int32_t c) { return c == '_' || is_tsp_id_continue(c); }
 
+static bool is_stryke_class_body(TSLexer *lexer) {
+  skip_ws_and_comments(lexer);
+  if (lexer->lookahead != '{') return false;
+  lexer->advance(lexer, false);
+  skip_ws_and_comments(lexer);
+
+  if (!isidfirst(lexer->lookahead)) return false;
+  char word[3] = {0};
+  size_t word_length = 0;
+  while (isidcont(lexer->lookahead)) {
+    if (word_length < sizeof(word) - 1)
+      word[word_length++] = (char)lexer->lookahead;
+    lexer->advance(lexer, false);
+  }
+  if (word_length == 2 && word[0] == 'f' && word[1] == 'n') return true;
+
+  skip_ws_and_comments(lexer);
+  return lexer->lookahead == ':' || lexer->lookahead == '=';
+}
+
 // in any interpolatable case, we wanna stop parsing on these chars
 // there's a matching rule in the grammar to catch when it doesn't match a rule
 static bool is_interpolation_escape(int32_t c) { return c < 256 && tsp_strchr("$@-[{\\", c); }
@@ -751,7 +776,7 @@ static bool is_interpolation_escape(int32_t c) { return c < 256 && tsp_strchr("$
   (1 /* quote_count   */ + 1 /* any unclosed_delims */ + 16 /* unclosed_delims */ + \
    1 /* heredoc_state */ + 1 /* heredoc_count */ + \
    HEREDOC_QUEUE_MAX * (1 /* interpolates */ + 1 /* indents */ + 1 /* started */ + (int)sizeof(TSPString)) + \
-   1 /* prev_sent */)
+   1 /* prev_sent */ + 1 /* stryke_mode */)
 #define MAX_SERIALIZED_QUOTES \
   ((TREE_SITTER_SERIALIZATION_BUFFER_SIZE - SER_FIXED_OVERHEAD) / (int)sizeof(TSPQuote))
 
@@ -791,6 +816,7 @@ unsigned int tree_sitter_stryke_external_scanner_serialize(void *payload, char *
     memcpy(&buffer[size], state->unclosed_delims, sizeof state->unclosed_delims);
     size += sizeof state->unclosed_delims;
   }
+  buffer[size++] = (char)state->stryke_mode;
 
   return size;
 }
@@ -801,6 +827,7 @@ void tree_sitter_stryke_external_scanner_deserialize(void *payload, const char *
   size_t size = 0;
   array_delete(&state->quotes);
   state->unclosed_delims[0] = state->unclosed_delims[1] = 0;
+  state->stryke_mode = false;
   if (length > 0) {
     // Deserialize the quotes array
     size_t quote_count = (uint8_t)buffer[size++];
@@ -829,6 +856,7 @@ void tree_sitter_stryke_external_scanner_deserialize(void *payload, const char *
     state->prev_sent = (enum PrevSent)buffer[size++];
     if (buffer[size++])
       memcpy(state->unclosed_delims, &buffer[size], sizeof state->unclosed_delims);
+    if (size < length) state->stryke_mode = (bool)buffer[size++];
   } else {
     state->heredoc_count = 0;
     state->heredoc_state = HEREDOC_NONE;
@@ -851,7 +879,18 @@ bool tree_sitter_stryke_external_scanner_scan(void *payload, TSLexer *lexer,
   state->prev_sent = SENT_NOTHING;
 
   int32_t c = lexer->lookahead;
-
+  if (!is_ERROR && valid_symbols[TOKEN_STRYKE_CLASS_MODE]) {
+    MARK_END;
+    if (is_stryke_class_body(lexer)) {
+      state->stryke_mode = true;
+      TOKEN(TOKEN_STRYKE_CLASS_MODE);
+    }
+    return false;
+  }
+  if (!is_ERROR && valid_symbols[TOKEN_STRYKE_MODE]) {
+    state->stryke_mode = true;
+    TOKEN(TOKEN_STRYKE_MODE);
+  }
   /* In a string, a `[`/`{` glued to an interpolated variable always
    * subscripts it (perl's intuit_more answers yes outside a pattern). When
    * that bracket also quotes the string (`qq{$h{k}}`, `qq[$a[0]]`), take it
@@ -1046,6 +1085,42 @@ bool tree_sitter_stryke_external_scanner_scan(void *payload, TSLexer *lexer,
   bool wants_quote_content =
     !is_ERROR && (valid_symbols[TOKEN_Q_STRING_CONTENT] || valid_symbols[TOKEN_QQ_STRING_CONTENT]);
   if (!wants_quote_content) crossed_newline = skip_ws_to_eol(lexer);
+  if (state->stryke_mode && valid_symbols[TOKEN_STRYKE_SEMICOLON] &&
+      crossed_newline) {
+    while (is_tsp_whitespace(lexer->lookahead) &&
+           lexer->lookahead != '\n' && lexer->lookahead != '\r')
+      lexer->advance(lexer, true);
+  }
+  if (state->stryke_mode && !is_ERROR && crossed_newline &&
+      valid_symbols[TOKEN_STRYKE_SEMICOLON] &&
+      !tsp_strchr("[{,.:?+-*/%|&^!~=<>)];", lexer->lookahead)) {
+    MARK_END;
+    TOKEN(TOKEN_STRYKE_SEMICOLON);
+  }
+  if (!is_ERROR && state->stryke_mode &&
+      valid_symbols[TOKEN_STRYKE_IDENTIFIER]) {
+    while (is_tsp_whitespace(lexer->lookahead))
+      lexer->advance(lexer, true);
+    c = lexer->lookahead;
+    if (isidfirst(c)) {
+      char first = (char)c;
+      lexer->advance(lexer, false);
+      c = lexer->lookahead;
+      bool is_fn = first == 'f' && c == 'n';
+      if (is_fn) {
+        lexer->advance(lexer, false);
+        c = lexer->lookahead;
+        is_fn = !isidcont(c);
+      }
+      if (is_fn) return false;
+      while (isidcont(c)) {
+        lexer->advance(lexer, false);
+        c = lexer->lookahead;
+      }
+      lexer->mark_end(lexer);
+      TOKEN(TOKEN_STRYKE_IDENTIFIER);
+    }
+  }
   /* heredocs override everything, so they must be here before */
   if (valid_symbols[TOKEN_HEREDOC_START]) {
     if (state->heredoc_state == HEREDOC_START && lexer->get_column(lexer) == 0) {
@@ -1827,6 +1902,7 @@ bool tree_sitter_stryke_external_scanner_scan(void *payload, TSLexer *lexer,
   if (valid_symbols[TOKEN_Q_STRING_CONTENT] || valid_symbols[TOKEN_QQ_STRING_CONTENT]) {
     bool is_qq = valid_symbols[TOKEN_QQ_STRING_CONTENT];
     bool valid = false;
+    int32_t previous = 0;
 
     while (!lexer->eof(lexer)) {
       if (c == '\\') break;
@@ -1840,11 +1916,23 @@ bool tree_sitter_stryke_external_scanner_scan(void *payload, TSLexer *lexer,
             break;
           }
           lexerstate_saw_closer(state, quote_index);
-        } else if (is_qq && is_interpolation_escape(c))
+        } else if (is_qq && is_interpolation_escape(c)) {
+          if (c == '-' && is_tsp_whitespace(previous)) {
+            lexer->mark_end(lexer);
+            ADVANCE_C;
+            if (c == '>') {
+              ADVANCE_C;
+              lexer->mark_end(lexer);
+              previous = '>';
+              continue;
+            }
+          }
           break;
+        }
       }
 
       valid = true;
+      previous = c;
       ADVANCE_C;
     }
 

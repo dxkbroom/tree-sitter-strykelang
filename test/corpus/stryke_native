@@ -1,0 +1,203 @@
+================================================================================
+Enum declarations, match expressions, and value iteration
+================================================================================
+enum Signal { Hup, Term }
+
+fn Handler::label($signal) {
+  match ($signal) {
+    Signal::Hup => "reload",
+    Signal::Term => "stop",
+    _ => "unknown",
+  }
+}
+
+for val $signal (Signal::Hup, Signal::Term) {
+  Handler::label($signal)
+}
+--------------------------------------------------------------------------------
+
+(source_file
+  (stryke_enum_declaration_statement
+    (package)
+    (stryke_enum_variant
+      (identifier))
+    (stryke_enum_variant
+      (identifier)))
+  (stryke_function_declaration_statement
+    (package)
+    (stryke_signature
+      (stryke_parameter
+        (scalar
+          (varname))))
+    (block
+      (expression_statement
+        (match_expression
+          (scalar
+            (varname))
+          (match_arm
+            (package)
+            (interpolated_string_literal
+              (string_content)))
+          (match_arm
+            (package)
+            (interpolated_string_literal
+              (string_content)))
+          (match_arm
+            (wildcard_pattern)
+            (interpolated_string_literal
+              (string_content)))))))
+  (stryke_for_statement
+    (scalar
+      (varname))
+    (list_expression
+      (bareword)
+      (bareword))
+    (block
+      (expression_statement
+        (function_call_expression
+          (function)
+          (scalar
+            (varname)))))))
+
+================================================================================
+Class fields and methods
+================================================================================
+class Account {
+  holder: Str
+  balance: Float = 0.0
+
+  fn current($self) {
+    $self->balance
+  }
+}
+
+val $account = Account->new(holder => "alice")
+$account->current()
+--------------------------------------------------------------------------------
+
+(source_file
+  (class_statement
+    (package)
+    (block
+      (stryke_field_declaration
+        (identifier)
+        (type_name
+          (package)))
+      (stryke_field_declaration
+        (identifier)
+        (type_name
+          (package))
+        (number))
+      (stryke_function_declaration_statement
+        (package)
+        (stryke_signature
+          (stryke_parameter
+            (scalar
+              (varname))))
+        (block
+          (expression_statement
+            (method_call_expression
+              (scalar
+                (varname))
+              (method)))))))
+  (stryke_variable_declaration_statement
+    (scalar
+      (varname))
+    (method_call_expression
+      (bareword)
+      (method)
+      (list_expression
+        (autoquoted_bareword)
+        (interpolated_string_literal
+          (string_content)))))
+  (expression_statement
+    (method_call_expression
+      (scalar
+        (varname))
+      (method))))
+
+================================================================================
+Numeric ranges and newline method chains
+================================================================================
+val @items = 1:10
+val @result = (@items |> pipeline)
+  ->filter(fn { _ > 2 })
+  ->take(4)
+  ->collect
+--------------------------------------------------------------------------------
+
+(source_file
+  (stryke_variable_declaration_statement
+    (array
+      (varname))
+    (stryke_range_expression
+      (number)
+      (number)))
+  (stryke_variable_declaration_statement
+    (array
+      (varname))
+    (method_call_expression
+      (method_call_expression
+        (method_call_expression
+          (parenthesized_expression
+            (pipe_forward_expression
+              (array
+                (varname))
+              (bareword)))
+          (method)
+          (anonymous_function_expression
+            (block
+              (expression_statement
+                (relational_expression
+                  (bareword)
+                  (number))))))
+        (method)
+        (number))
+      (method))))
+
+================================================================================
+Struct fields and class trait implementations
+================================================================================
+struct Point { x: Int, y: Int }
+
+trait Renderable { fn render }
+
+class PointView impl Renderable {
+  x: Int
+  fn render { $self->x }
+}
+--------------------------------------------------------------------------------
+
+(source_file
+  (stryke_struct_declaration_statement
+    (package)
+    (stryke_type_body
+      (stryke_field_declaration
+        (identifier)
+        (type_name
+          (package)))
+      (stryke_field_declaration
+        (identifier)
+        (type_name
+          (package)))))
+  (stryke_trait_declaration_statement
+    (package)
+    (stryke_trait_body
+      (stryke_trait_method_declaration
+        (package))))
+  (class_statement
+    (package)
+    (package)
+    (block
+      (stryke_field_declaration
+        (identifier)
+        (type_name
+          (package)))
+      (stryke_function_declaration_statement
+        (package)
+        (block
+          (expression_statement
+            (method_call_expression
+              (scalar
+                (varname))
+              (method))))))))

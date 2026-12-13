@@ -4,17 +4,18 @@
  * To add a keyword, edit the @keywords list in generate_keywords.pl
  * and re-run: perl generate_keywords.pl
  *
- * Current keywords: class, method, no, package, role, sub, use
+ * Current keywords: class, enum, fn, method, no, package, role, struct, sub,
+ * trait, use, val, var
  */
 
 // First-char filter: returns PEEK_NO_MATCH immediately if the
 // lookahead can't start any statement keyword.
 #define KEYWORD_FIRST_CHAR_FILTER(la) \
-  (!(la == 'c' || la == 'm' || la == 'n' || la == 'p' || la == 'r' || la == 's' || la == 'u'))
+  (!(la == 'c' || la == 'e' || la == 'f' || la == 'm' || la == 'n' || la == 'p' || la == 'r' || la == 's' || la == 't' || la == 'u' || la == 'v'))
 
 // Word-reading loop: characters that appear in any keyword.
 #define KEYWORD_WORD_CHAR(la) \
-  (la == 'a' || la == 'b' || la == 'c' || la == 'd' || la == 'e' || la == 'g' || la == 'h' || la == 'k' || la == 'l' || la == 'm' || la == 'n' || la == 'o' || la == 'p' || la == 'r' || la == 's' || la == 't' || la == 'u')
+  (la == 'a' || la == 'b' || la == 'c' || la == 'd' || la == 'e' || la == 'f' || la == 'g' || la == 'h' || la == 'i' || la == 'k' || la == 'l' || la == 'm' || la == 'n' || la == 'o' || la == 'p' || la == 'r' || la == 's' || la == 't' || la == 'u' || la == 'v')
 
 // Keyword classification: sets `kind` to one of the KwKind values.
 //   KW_NONE       — not a statement keyword (a plain bareword / autoquote key)
@@ -23,7 +24,7 @@
 // Unlike a bare match this never returns: the caller decides what to do with a
 // non-keyword, which may still be a fat-comma autoquote key.
 #define KEYWORD_MATCH(word, kind) do { \
-    if (strcmp(word, "package") == 0 || strcmp(word, "use") == 0 || strcmp(word, "no") == 0 || strcmp(word, "class") == 0 || strcmp(word, "role") == 0) { \
+    if (strcmp(word, "package") == 0 || strcmp(word, "use") == 0 || strcmp(word, "no") == 0 || strcmp(word, "class") == 0 || strcmp(word, "role") == 0 || strcmp(word, "fn") == 0 || strcmp(word, "struct") == 0 || strcmp(word, "enum") == 0 || strcmp(word, "trait") == 0 || strcmp(word, "val") == 0 || strcmp(word, "var") == 0) { \
       (kind) = KW_ALWAYS; \
     } else if (strcmp(word, "sub") == 0 || strcmp(word, "method") == 0) { \
       (kind) = KW_NEEDS_NAME; \

@@ -1,0 +1,113 @@
+================================================================================
+Stryke function declarations and newline statement boundaries
+================================================================================
+use strict;
+package Usage;
+
+fn Usage::node($name: Str, $arguments: Array, %properties): Map<Str, Any> {
+  var %attrs = %properties
+  val $children = (delete $attrs{children}) // []
+  +{
+    name => $name,
+    arguments => $arguments,
+    properties => \%attrs,
+    children => $children,
+  }
+}
+fn Usage::cli(@nodes) = +{ nodes => \@nodes }
+
+val $args = Usage::node("arg", ["<value>"], children => []);
+Usage::cli($args)
+--------------------------------------------------------------------------------
+
+(source_file
+  (use_statement
+    (package))
+  (package_statement
+    (package))
+  (stryke_function_declaration_statement
+    (package)
+    (stryke_signature
+      (stryke_parameter
+        (scalar
+          (varname))
+        (type_name
+          (package)))
+      (stryke_parameter
+        (scalar
+          (varname))
+        (type_name
+          (package)))
+      (stryke_parameter
+        (hash
+          (varname))))
+    (type_name
+      (package)
+      (type_name
+        (package))
+      (type_name
+        (package)))
+    (block
+      (stryke_variable_declaration_statement
+        (hash
+          (varname))
+        (hash
+          (varname)))
+      (stryke_variable_declaration_statement
+        (scalar
+          (varname))
+        (binary_expression
+          (parenthesized_expression
+            (func1op_call_expression
+              (hash_element_expression
+                (container_variable
+                  (varname))
+                (autoquoted_bareword))))
+          (binary_expression
+            (anonymous_array_expression)
+            (anonymous_hash_expression
+              (list_expression
+                (autoquoted_bareword)
+                (scalar
+                  (varname))
+                (autoquoted_bareword)
+                (scalar
+                  (varname))
+                (autoquoted_bareword)
+                (refgen_expression
+                  (hash
+                    (varname)))
+                (autoquoted_bareword)
+                (scalar
+                  (varname)))))))))
+  (stryke_function_declaration_statement
+    (package)
+    (stryke_signature
+      (stryke_parameter
+        (array
+          (varname))))
+    (unary_expression
+      (anonymous_hash_expression
+        (list_expression
+          (autoquoted_bareword)
+          (refgen_expression
+            (array
+              (varname)))))))
+  (stryke_variable_declaration_statement
+    (scalar
+      (varname))
+    (function_call_expression
+      (function)
+      (list_expression
+        (interpolated_string_literal
+          (string_content))
+        (anonymous_array_expression
+          (interpolated_string_literal
+            (string_content)))
+        (autoquoted_bareword)
+        (anonymous_array_expression))))
+  (expression_statement
+    (function_call_expression
+      (function)
+      (scalar
+        (varname)))))
