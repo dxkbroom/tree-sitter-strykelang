@@ -1119,10 +1119,15 @@ module.exports = grammar({
       '=>',
       field('value', $._term),
     ),
-    stryke_pipe_stage_expression: $ => prec(TERMPREC.LSTOP + 1, seq(
-      field('function', choice('map', 'grep', 'ep', 'e', 'fore', 'pmap', 'preduce', 'pmap_reduce')),
-      field('body', $.block),
-      optional(field('reducer', $.block)),
+    // Pipeline stages: `ep` / `map { ... }` / `map EXPR` (list comes from `|>`).
+    // Prefer block bodies first so `ep { p $_ }` does not become bare `ep` + hashref.
+    stryke_pipe_stage_expression: $ => prec(TERMPREC.LSTOP + 1, choice(
+      seq(
+        field('function', choice('map', 'grep', 'ep', 'e', 'fore', 'pmap', 'preduce', 'pmap_reduce')),
+        field('body', $.block),
+        optional(field('reducer', $.block)),
+      ),
+      field('function', choice('ep', 'e', 'fore')),
     )),
 
     anonymous_method_expression: $ => seq(

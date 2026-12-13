@@ -22,6 +22,11 @@ description = "Smoke-test the parser using Neovim's Tree-sitter API"
 depends = ["build"]
 run = "nvim --headless -u NONE -l test/nvim_smoke.lua"
 
+["nvim:hover"]
+description = "Smoke-test markdown ```stryke fence injection used by hover docs"
+depends = ["build"]
+run = "nvim --clean --headless -u NONE -l test/nvim_hover_smoke.lua"
+
 [check]
 description = "Generate, test, build, and check Neovim integration"
-run = [{ task = "test" }, { task = "nvim:test" }]
+run = [{ task = "test" }, { task = "nvim:test" }, { task = "nvim:hover" }]

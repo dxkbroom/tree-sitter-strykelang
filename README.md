@@ -32,4 +32,14 @@ the two trees have different purposes and shapes.
 ## Neovim
 
 The generated parser is named `stryke` and recognizes the `stk` extension.
+Queries live under `queries/stryke/` so appending this repo to `runtimepath`
+loads highlights, folds, injections, and textobjects automatically.
+
 Once the grammar is installed, Neovim can use `:InspectTree` for `.stk` buffers.
+Markdown fences tagged `stryke`, `stk`, or `strykelang` resolve to this parser.
+
+Bare pipeline stages like `|> ep` (no block) are supported. Put each hover
+example in its own fence: adjacent pipeline expressions are not newline-
+terminated statements, so one shared fence glues them into a single ERROR tree.
+Numeric ranges like `1:5 |> …` as free-standing expressions are not in `_term`
+yet (ternary `? :` conflict).

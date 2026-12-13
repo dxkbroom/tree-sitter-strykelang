@@ -6966,22 +6966,84 @@
       "type": "PREC",
       "value": 6,
       "content": {
-        "type": "SEQ",
+        "type": "CHOICE",
         "members": [
+          {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "FIELD",
+                "name": "function",
+                "content": {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "map"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "grep"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "ep"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "e"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "fore"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "pmap"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "preduce"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "pmap_reduce"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "body",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "block"
+                }
+              },
+              {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "FIELD",
+                    "name": "reducer",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "block"
+                    }
+                  },
+                  {
+                    "type": "BLANK"
+                  }
+                ]
+              }
+            ]
+          },
           {
             "type": "FIELD",
             "name": "function",
             "content": {
               "type": "CHOICE",
               "members": [
-                {
-                  "type": "STRING",
-                  "value": "map"
-                },
-                {
-                  "type": "STRING",
-                  "value": "grep"
-                },
                 {
                   "type": "STRING",
                   "value": "ep"
@@ -6993,45 +7055,9 @@
                 {
                   "type": "STRING",
                   "value": "fore"
-                },
-                {
-                  "type": "STRING",
-                  "value": "pmap"
-                },
-                {
-                  "type": "STRING",
-                  "value": "preduce"
-                },
-                {
-                  "type": "STRING",
-                  "value": "pmap_reduce"
                 }
               ]
             }
-          },
-          {
-            "type": "FIELD",
-            "name": "body",
-            "content": {
-              "type": "SYMBOL",
-              "name": "block"
-            }
-          },
-          {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "FIELD",
-                "name": "reducer",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "block"
-                }
-              },
-              {
-                "type": "BLANK"
-              }
-            ]
           }
         ]
       }

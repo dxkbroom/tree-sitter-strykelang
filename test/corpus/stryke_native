@@ -201,3 +201,23 @@ class PointView impl Renderable {
               (scalar
                 (varname))
               (method))))))))
+
+================================================================================
+LSP hover pipeline snippets
+================================================================================
+qw(a b c) |> ep;
+filef |> sorted |> ep;
+--------------------------------------------------------------------------------
+
+(source_file
+  (expression_statement
+    (pipe_forward_expression
+      (quoted_word_list
+        (string_content))
+      (stryke_pipe_stage_expression)))
+  (expression_statement
+    (pipe_forward_expression
+      (pipe_forward_expression
+        (bareword)
+        (bareword))
+      (stryke_pipe_stage_expression))))
