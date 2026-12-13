@@ -114,33 +114,40 @@
 
 (ERROR) @error
 
+(filehandle (varname)) @variable
+
+; Color the sigil only — not the whole identifier. In priority_queue.stk the same
+; binding is `$pq`, `@$pq`, `$dist{$k}`, `%dist`; painting by node kind made
+; refs/derefs/elements flicker between scalar/array/hash.
+("$" @variable.scalar)
+("@" @variable.array)
+("%" @variable.hash)
+("$#" @variable.array)
+; Bare slurpy `%` in signatures has no anonymous "%" child.
+((hash) @variable.hash
+ (#eq? @variable.hash "%"))
+
+; Identifier names only (skip outer varname wrappers like `$pq` under `@$pq`).
+(
+  (varname) @variable
+  (#match? @variable "^[A-Za-z_][A-Za-z0-9_]*$")
+)
+
+; Builtins after generic varname so $1 / $^X / $_ keep @variable.builtin.
 (
   [(varname) (filehandle)] @variable.builtin
   (#match? @variable.builtin "^((ENV|ARGV|INC|ARGVOUT|SIG|STDIN|STDOUT|STDERR)|[_ab]|\\W|\\d+|\\^.*)$")
 )
-(filehandle (varname)) @variable
 
-[(array) (arraylen)] @variable.array
 (glob) @variable.builtin
-(scalar) @variable.scalar
-(hash) @variable.hash
 (amper_deref_expression [ "&" "*" ] @function.call)
 
 (glob_deref_expression "*" @variable.builtin)
 (glob_slot_expression "*" @variable.builtin)
-(scalar_deref_expression [ "$" "*"] @variable.scalar)
-
-; gotta be SUPER GENERIC so we can hit up string interp
-(_
-  [
-   array: (_) @variable.array
-   hash: (_) @variable.hash
-  ])
-(array_deref_expression [ "@" "*"] @variable.array)
-(arraylen_deref_expression [ "$#" "*"] @variable.array)
-(hash_deref_expression [ "%" "*"] @variable.hash)
-(array_element_expression array:(_) @variable.array)
-(slice_expression array:(_) @variable.array)
+(scalar_deref_expression "*" @operator)
+(array_deref_expression "*" @operator)
+(arraylen_deref_expression "*" @operator)
+(hash_deref_expression "*" @operator)
 
 
 
@@ -181,10 +188,7 @@
 (stryke_enum_variant name: (identifier) @constant)
 (stryke_field_declaration name: (identifier) @property)
 
-(stryke_parameter variable: [(scalar) (array) (hash)] @variable.parameter)
 (stryke_parameter type: (type_name) @type)
-(stryke_variable_declaration_statement
-  variable: [(scalar) (array) (hash)] @variable)
 (stryke_variable_declaration_statement type: (type_name) @type)
 (stryke_function_declaration_statement return_type: (type_name) @type)
 (stryke_trait_method_declaration return_type: (type_name) @type)

@@ -24,18 +24,18 @@ my $var :lock;
 $sref->$*;
 # <- variable.scalar
 #    ^^ punctuation.delimiter
-#      ^^ variable.scalar
+#      ^ variable.scalar
 $aref->@*;
 # <- variable.scalar
 #    ^^ punctuation.delimiter
-#      ^^ variable.array
+#      ^ variable.array
 $href->%*;
 # <- variable.scalar
 #    ^^ punctuation.delimiter
-#      ^^ variable.hash
+#      ^ variable.hash
 $arr[ 123 ];
-# <- variable.array
-# ^^ variable.array
+# <- variable.scalar
+# ^^ variable
 #   ^ punctuation.bracket
 #     ^^^ number
 #         ^ punctuation.bracket
@@ -46,8 +46,8 @@ $aref->[ 123 ];
 #        ^^^ number
 #            ^ punctuation.bracket
 $hash{ key };
-# <- variable.hash
-# ^^^ variable.hash
+# <- variable.scalar
+# ^^^ variable
 #    ^ punctuation.bracket
 #      ^^^ string.special
 #          ^ punctuation.bracket
@@ -72,13 +72,13 @@ $aref->[ 123 ]{ 456 }[ 789 ];
 #                      ^^^ number
 #                          ^ punctuation.bracket
 @ary[1,2,3];
-#^^ variable.array
+# <- variable.array
 @hash{1,2,3};
-#^^^ variable.hash
+# <- variable.array
 %ary[1,2,3];
-#^^ variable.array
+# <- variable.hash
 %hash{1,2,3};
-#^^ variable.hash
+# <- variable.hash
 $1;
 # <- variable.scalar
 $^X;
@@ -89,7 +89,7 @@ my $not::allowed;
 #         ^ attribute
 #         this is b/c it's a syntax error
 ${ ^ANY_IDENT1 };
-#  ^^^^^ variable.builtin
+#   ^^^^^^^^^^ variable.builtin
 ${+shift};
 #^ punctuation.special
 #    ^ function.builtin

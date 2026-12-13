@@ -48,10 +48,10 @@ qq(a (string) here);
 
 "with $scalar";
 # <- string
-#     ^^^^^^^ variable.scalar
+#     ^ variable.scalar
 "with @array";
 # <- string
-#     ^^^^^^ variable.array
+#     ^ variable.array
 
 ### Quoted Word Lists
 qw( a b c );

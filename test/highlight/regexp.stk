@@ -18,7 +18,7 @@ m/pattern with (parens)/;
 # ^^ string.regex
 m/pattern with $interpolation/;
 # ^^ string.regex
-#               ^ variable.scalar
+#              ^ variable.scalar
 m'pattern with no $interpolation';
 # ^^ string.regex
 m/pattern/i;

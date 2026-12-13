@@ -12,11 +12,13 @@ enum Direction { North, South }
 fn greet($name: Str): Str = $name
 # <- keyword.function
 #   ^^^^^ function
-#        ^^^^^ variable.parameter
+#        ^ variable.scalar
+#         ^^^^ variable
 #               ^^^ type
 #                     ^^^ type
 
 val @items = 1:3
 # <- keyword
-#    ^^^^^^ variable
+#   ^ variable.array
+#    ^^^^^ variable
 #             ^ operator

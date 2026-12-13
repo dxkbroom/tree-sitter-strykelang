@@ -1,13 +1,13 @@
  "$+";
-# ^^ variable.scalar
+# ^ variable.scalar
  "$(";
-# ^^ variable.scalar
+# ^ variable.scalar
  "$!";
-# ^^ variable.scalar
+# ^ variable.scalar
  "@+";
-# ^^ variable.array
+# ^ variable.array
  "@-";
-# ^^ variable.array
+# ^ variable.array
 
  "@(";
 # ^^ string
@@ -21,8 +21,7 @@
 #        ^ punctuation.bracket
 #         ^^ string.special
 "%hi @there[1, 2] @stuff{qw/yup interped/}";
-# ^^ string
-#     ^^^ variable.array
+#    ^ variable.array
 #           ^ number
-#                  ^^^^ variable.hash
+#                 ^ variable.array
 #                             ^^string
