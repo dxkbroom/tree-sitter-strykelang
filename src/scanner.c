@@ -1093,7 +1093,7 @@ bool tree_sitter_stryke_external_scanner_scan(void *payload, TSLexer *lexer,
   }
   if (state->stryke_mode && !is_ERROR && crossed_newline &&
       valid_symbols[TOKEN_STRYKE_SEMICOLON] &&
-      !tsp_strchr("[{,.:?+-*/%|&^!~=<>)];", lexer->lookahead)) {
+      !tsp_strchr("[{,.:?+-*/%|&^!=<>)];", lexer->lookahead)) {
     MARK_END;
     TOKEN(TOKEN_STRYKE_SEMICOLON);
   }

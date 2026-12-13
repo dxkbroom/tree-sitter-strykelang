@@ -192,7 +192,8 @@
 
 (stryke_method_suffix method: (method) @method.call)
 (stryke_pipe_stage_expression
-  function: ["map" "grep" "pmap" "preduce" "pmap_reduce"] @function.builtin)
+  function: ["map" "grep" "ep" "e" "fore" "pmap" "preduce" "pmap_reduce"] @function.builtin)
 (pipe_forward_expression "|>" @operator)
 (stryke_range_pipeline_expression "|>" @operator)
 (stryke_range_expression ":" @operator)
+(thread_macro_expression "~>" @operator)

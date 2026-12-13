@@ -4049,6 +4049,23 @@
               "name": "_args_subscript"
             }
           ]
+        },
+        {
+          "type": "PREC_LEFT",
+          "value": 26,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "scalar"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_args_subscript"
+              }
+            ]
+          }
         }
       ]
     },
@@ -4592,6 +4609,10 @@
         {
           "type": "SYMBOL",
           "name": "pipe_forward_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "thread_macro_expression"
         },
         {
           "type": "SYMBOL",
@@ -5523,6 +5544,45 @@
                   "name": "_term"
                 }
               ]
+            }
+          }
+        ]
+      }
+    },
+    "thread_macro_expression": {
+      "type": "PREC_RIGHT",
+      "value": 9,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "TOKEN",
+            "content": {
+              "type": "PREC",
+              "value": 2,
+              "content": {
+                "type": "STRING",
+                "value": "~>"
+              }
+            }
+          },
+          {
+            "type": "FIELD",
+            "name": "source",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_term"
+            }
+          },
+          {
+            "type": "REPEAT1",
+            "content": {
+              "type": "FIELD",
+              "name": "stage",
+              "content": {
+                "type": "SYMBOL",
+                "name": "stryke_pipe_stage_expression"
+              }
             }
           }
         ]
@@ -6921,6 +6981,18 @@
                 {
                   "type": "STRING",
                   "value": "grep"
+                },
+                {
+                  "type": "STRING",
+                  "value": "ep"
+                },
+                {
+                  "type": "STRING",
+                  "value": "e"
+                },
+                {
+                  "type": "STRING",
+                  "value": "fore"
                 },
                 {
                   "type": "STRING",

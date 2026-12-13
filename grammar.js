@@ -777,6 +777,7 @@ module.exports = grammar({
     coderef_call_expression: $ => choice(
       prec.left(TERMPREC.ARROW, seq($._term, '->', $._args_subscript)),
       seq($.subscripted, $._args_subscript),
+      prec.left(TERMPREC.ARROW, seq($.scalar, $._args_subscript)),
     ),
     _anon_slice_subscript: $ => seq('[', $._expr, endThen($, ']')),
     anonymous_slice_expression: $ => choice(
@@ -837,6 +838,7 @@ module.exports = grammar({
       $.anonymous_method_expression,
       $.match_expression,
       $.pipe_forward_expression,
+      $.thread_macro_expression,
       $.async_block_expression,
       $.do_expression,
       $.eval_expression,
@@ -964,6 +966,11 @@ module.exports = grammar({
       field('left', $._term),
       token(prec(2, '|>')),
       field('right', choice($.stryke_pipe_stage_expression, $._term)),
+    )),
+    thread_macro_expression: $ => prec.right(TERMPREC.PIPE, seq(
+      token(prec(2, '~>')),
+      field('source', $._term),
+      repeat1(field('stage', $.stryke_pipe_stage_expression)),
     )),
     stryke_range_pipeline_expression: $ => prec.left(TERMPREC.PIPE, seq(
       field('left', choice(
@@ -1113,7 +1120,7 @@ module.exports = grammar({
       field('value', $._term),
     ),
     stryke_pipe_stage_expression: $ => prec(TERMPREC.LSTOP + 1, seq(
-      field('function', choice('map', 'grep', 'pmap', 'preduce', 'pmap_reduce')),
+      field('function', choice('map', 'grep', 'ep', 'e', 'fore', 'pmap', 'preduce', 'pmap_reduce')),
       field('body', $.block),
       optional(field('reducer', $.block)),
     )),

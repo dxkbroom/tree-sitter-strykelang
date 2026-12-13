@@ -5,8 +5,9 @@ A Tree-sitter grammar for StrykeLang source files (`.stk`).
 The grammar starts from the Perl Tree-sitter grammar because Stryke is
 Perl-compatible, while adding first-class syntax for Stryke extensions:
 typed `fn` declarations and closures, `var`/`val` bindings, structs, enums,
-traits and class fields, `match` expressions, numeric ranges, and pipeline
-expressions. Newline statement boundaries are enabled for Stryke constructs.
+traits and class fields, `match` expressions, numeric ranges, pipe-forward
+expressions, thread macros, and callable scalar variables. Newline statement
+boundaries are enabled for Stryke constructs.
 Upstream Perl grammar code and its regression corpus are retained under their
 MIT license; see [`LICENSES/tree-sitter-perl-MIT.txt`](LICENSES/tree-sitter-perl-MIT.txt).
 

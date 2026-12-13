@@ -18,6 +18,14 @@ vim.api.nvim_buf_set_lines(0, 0, -1, false, {
   "  ->filter(fn { _ > 2 })",
   "  ->take(4)",
   "  ->collect",
+  "",
+  "fn Project::PipelineAdvanced::count_if($pred, @items) {",
+  "  var $count = 0",
+  "  ~> @items ep {",
+  "    $count++ if $pred(_)",
+  "  }",
+  "  $count",
+  "}",
 })
 
 local parser = vim.treesitter.get_parser(0, "stryke")
@@ -37,6 +45,7 @@ for _, capture in ipairs({
   "type",
   "variable.parameter",
   "operator",
+  "function.builtin",
 }) do
   assert(captures[capture], "Missing Stryke highlight capture @" .. capture)
 end
