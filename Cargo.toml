@@ -1,0 +1,33 @@
+[package]
+name = "tree-sitter-strykelang"
+description = "StrykeLang grammar for tree-sitter"
+version = "0.1.0"
+authors = ["dxkbroom"]
+license = "MIT"
+edition = "2021"
+repository = "https://github.com/dxkbroom/tree-sitter-strykelang"
+keywords = ["incremental", "parsing", "stryke", "strykelang"]
+categories = ["parsing", "text-editors"]
+autoexamples = false
+publish = false
+
+build = "bindings/rust/build.rs"
+include = [
+  "bindings/rust/*",
+  "grammar.js",
+  "queries/*",
+  "src/*",
+  "tree-sitter.json",
+]
+
+[lib]
+path = "bindings/rust/lib.rs"
+
+[dependencies]
+tree-sitter-language = "0.1"
+
+[build-dependencies]
+cc = "1"
+
+[dev-dependencies]
+tree-sitter = "0.25"
