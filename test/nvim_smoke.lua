@@ -38,12 +38,15 @@ local captures = {}
 for id in highlights:iter_captures(root, 0, 0, -1) do
   captures[highlights.captures[id]] = true
 end
+-- Sigil-only highlights: `$` / `@` / `%` are @variable.scalar|array|hash,
+-- not @variable.parameter (that capture was retired to stop @$pq flicker).
 for _, capture in ipairs({
   "keyword.function",
   "function",
   "keyword.type",
   "type",
-  "variable.parameter",
+  "variable.scalar",
+  "variable.array",
   "operator",
   "function.builtin",
 }) do
